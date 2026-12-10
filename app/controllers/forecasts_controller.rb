@@ -1,5 +1,3 @@
-# Rendered inside a lazy-loaded <turbo-frame> on the address page, so a slow or
-# failing weather API never blocks or breaks the rest of the page.
 class ForecastsController < ApplicationController
   before_action :set_address
 

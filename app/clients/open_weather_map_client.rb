@@ -1,8 +1,6 @@
-# Fetches current conditions from OpenWeatherMap's free "Current weather" API.
-# https://openweathermap.org/current
 class OpenWeatherMapClient < ApiClient
   BASE_URL = "https://api.openweathermap.org/data/2.5/weather".freeze
-  UNITS = "imperial".freeze # US ZIP codes only, so Fahrenheit
+  UNITS = "imperial".freeze
 
   def initialize(api_key: self.class.default_api_key)
     @api_key = api_key

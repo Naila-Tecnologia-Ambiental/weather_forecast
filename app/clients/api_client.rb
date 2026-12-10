@@ -1,11 +1,5 @@
 require "net/http"
 
-# Base class for JSON-over-HTTP integrations.
-#
-# Centralizes the defensive concerns every third-party call needs: explicit
-# connect/read timeouts, mapping of transport failures and HTTP status codes to
-# a small error hierarchy, and JSON parsing. Subclasses only describe *what* to
-# request and how to map the payload into domain objects.
 class ApiClient
   class Error < StandardError; end
   class ConfigurationError < Error; end
@@ -22,14 +16,14 @@ class ApiClient
     end
   end
 
-  OPEN_TIMEOUT = 2 # seconds to establish the TCP/TLS connection
-  READ_TIMEOUT = 5 # seconds to wait for each read from the socket
+  OPEN_TIMEOUT = 2
+  READ_TIMEOUT = 5
 
   NETWORK_ERRORS = [
-    Timeout::Error, # superclass of Net::OpenTimeout and Net::ReadTimeout
+    Timeout::Error,
     SocketError,
-    IOError, # includes EOFError
-    SystemCallError, # Errno::ECONNREFUSED, Errno::ECONNRESET, Errno::EHOSTUNREACH...
+    IOError,
+    SystemCallError,
     OpenSSL::SSL::SSLError
   ].freeze
 
@@ -43,7 +37,6 @@ class ApiClient
 
     parse(response)
   rescue *NETWORK_ERRORS => e
-    # Only the host is logged: the query string may carry credentials.
     raise UnavailableError, "#{service_name} unreachable (#{e.class})"
   end
 
@@ -66,8 +59,6 @@ class ApiClient
     raise InvalidResponseError, "#{service_name} returned malformed JSON"
   end
 
-  # Wraps payload mapping so that a missing or mistyped field surfaces as an
-  # InvalidResponseError instead of a NoMethodError deep inside a view.
   def map_payload
     yield
   rescue KeyError, TypeError, NoMethodError, ArgumentError => e

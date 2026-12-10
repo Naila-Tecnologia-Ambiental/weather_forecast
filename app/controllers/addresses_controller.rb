@@ -1,5 +1,4 @@
 class AddressesController < ApplicationController
-  # Searching an unseen ZIP calls a third-party API; cap how fast one client can do it.
   rate_limit to: 10, within: 1.minute, only: :create, with: -> {
     render_search_error "Too many searches. Please wait a minute and try again.", :too_many_requests
   }
